@@ -30,7 +30,6 @@ Aplikasi pencatat harian berbasis Android yang dibangun menggunakan **Kotlin** d
 * **Local Storage:** Jetpack DataStore Preferences
 
 ## 🗄️ Struktur Tabel Supabase
-
 Jalankan query berikut pada **SQL Editor** di proyek Supabase untuk menyiapkan tabel `catatan`:
 
 ```sql
@@ -41,3 +40,21 @@ create table public.catatan (
   kategori text not null default 'Umum',
   created_at timestamp with time zone default timezone('utc'::text, now()) not null
 );
+```
+
+## 🚀 Cara Menjalankan Proyek
+Clone repositori ini:
+
+```bash
+git clone [https://github.com/RakhaRoderick/catatan_rakha.git](https://github.com/RakhaRoderick/catatan_rakha.git)
+```
+Buka proyek menggunakan Android Studio.
+
+Masukkan Project URL dan Publishable / Anon Key Supabase kamu ke dalam file app/src/main/java/com/rakha/catatanku/data/SupabaseClient.kt.
+
+Lakukan Sync Project with Gradle Files, lalu jalankan aplikasi pada emulator atau perangkat Android.
+
+## 👨‍💻 Pengembang
+ Nama: Mochamad Rakha Dwi Anugerah
+ NIM: 241080200123
+ Kelas: B1 — Teknik Informatika
