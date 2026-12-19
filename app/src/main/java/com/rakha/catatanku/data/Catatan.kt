@@ -1,22 +1,17 @@
 package com.rakha.catatanku.data
 
-import androidx.room.ColumnInfo
-import androidx.room.Entity
-import androidx.room.PrimaryKey
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
 
 /**
- * Entity Room: satu objek [Catatan] sama dengan satu baris di tabel `catatan`.
- *
- * Nilai disimpan sebagai kolom SQLite, bukan sebagai objek Kotlin di memori.
- * [id] dibuat otomatis oleh database. Nilai 0 berarti "belum punya id, buat yang baru".
- * Waktu disimpan sebagai Long (milidetik), bukan tipe Date, supaya tidak perlu TypeConverter.
+ * Model data catatan yang dipetakan ke tabel `catatan` di Supabase.
  */
-@Entity(tableName = "catatan")
+@Serializable
 data class Catatan(
-    @PrimaryKey(autoGenerate = true)
-    val id: Long = 0,
+    val id: Long? = null,
     val judul: String,
     val isi: String,
-    @ColumnInfo(name = "dibuat_pada")
-    val dibuatPada: Long = System.currentTimeMillis()
+    val kategori: String = "Umum",
+    @SerialName("created_at")
+    val createdAt: String? = null
 )
