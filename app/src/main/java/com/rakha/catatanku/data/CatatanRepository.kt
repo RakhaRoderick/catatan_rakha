@@ -1,18 +1,29 @@
 package com.rakha.catatanku.data
 
-import io.github.jan.supabase.SupabaseClient as SupabaseSdkClient
-import io.github.jan.supabase.postgrest.from
-import io.github.jan.supabase.postgrest.query.Order
+import io.ktor.client.HttpClient
+import io.ktor.client.call.body
+import io.ktor.client.engine.android.Android
+import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
+import io.ktor.client.request.delete
+import io.ktor.client.request.get
+import io.ktor.client.request.post
+import io.ktor.client.request.put
+import io.ktor.client.request.setBody
+import io.ktor.http.ContentType
+import io.ktor.http.contentType
+import io.ktor.serialization.kotlinx.json.json
 import kotlinx.coroutines.flow.Flow
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
 
 /**
  * Satu-satunya pintu data bagi ViewModel.
- * Menggabungkan operasi CRUD Supabase untuk catatan dan PengaturanDataStore untuk preferensi lokal.
+ * Menggabungkan operasi CRUD melalui Backend API Vercel (Express + Supabase)
+ * dan PengaturanDataStore untuk preferensi lokal.
  */
 class CatatanRepository(
     private val pengaturan: PengaturanDataStore,
-    private val supabase: SupabaseSdkClient = SupabaseClient.client
+    private val client: HttpClient = defaultHttpClient
 ) {
     val namaPengguna: Flow<String> = pengaturan.namaPengguna
     val tampilkanIsi: Flow<Boolean> = pengaturan.tampilkanIsi
@@ -25,11 +36,7 @@ class CatatanRepository(
     )
 
     suspend fun getAllCatatan(): List<Catatan> {
-        return supabase.from(NAMA_TABEL)
-            .select {
-                order("created_at", Order.DESCENDING)
-            }
-            .decodeList<Catatan>()
+        return client.get(BASE_URL).body()
     }
 
     suspend fun insertCatatan(judul: String, isi: String, kategori: String): Catatan {
@@ -38,11 +45,10 @@ class CatatanRepository(
             isi = isi,
             kategori = kategori.ifBlank { "Umum" }
         )
-        return supabase.from(NAMA_TABEL)
-            .insert(payload) {
-                select()
-            }
-            .decodeSingle<Catatan>()
+        return client.post(BASE_URL) {
+            contentType(ContentType.Application.Json)
+            setBody(payload)
+        }.body()
     }
 
     suspend fun updateCatatan(id: Long, judul: String, isi: String, kategori: String): Catatan {
@@ -51,23 +57,14 @@ class CatatanRepository(
             isi = isi,
             kategori = kategori.ifBlank { "Umum" }
         )
-        return supabase.from(NAMA_TABEL)
-            .update(payload) {
-                filter {
-                    eq("id", id)
-                }
-                select()
-            }
-            .decodeSingle<Catatan>()
+        return client.put("$BASE_URL/$id") {
+            contentType(ContentType.Application.Json)
+            setBody(payload)
+        }.body()
     }
 
     suspend fun deleteCatatan(id: Long) {
-        supabase.from(NAMA_TABEL)
-            .delete {
-                filter {
-                    eq("id", id)
-                }
-            }
+        client.delete("$BASE_URL/$id")
     }
 
     suspend fun simpanNama(nama: String) {
@@ -79,6 +76,15 @@ class CatatanRepository(
     }
 
     private companion object {
-        const val NAMA_TABEL = "catatan"
+        const val BASE_URL = "https://catatanku-backend.vercel.app/catatan"
+
+        val defaultHttpClient = HttpClient(Android) {
+            expectSuccess = true
+            install(ContentNegotiation) {
+                json(Json {
+                    ignoreUnknownKeys = true
+                })
+            }
+        }
     }
 }

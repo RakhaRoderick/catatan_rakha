@@ -1,35 +1,61 @@
 # Catatanku 📝
 
-Aplikasi pencatat harian berbasis Android yang dibangun menggunakan **Kotlin** dan **Jetpack Compose**, terintegrasi dengan **Supabase (PostgreSQL)** sebagai penyimpanan cloud secara *real-time*, serta mengusung gaya desain **Warm Editorial & Paper Minimalism**.
+Aplikasi pencatat harian berbasis Android yang dibangun menggunakan **Kotlin** dan **Jetpack Compose**, terhubung ke **Backend REST API (Node.js & Express)** di **Vercel** sebagai perantara menuju database **Supabase (PostgreSQL)**, serta mengusung gaya desain **Warm Editorial & Paper Minimalism**.
+
+## 🏗️ Arsitektur Sistem
+
+```text
+Aplikasi Android (Kotlin & Ktor Client) ➔ Backend API (Express.js di Vercel) ➔ Database (Supabase PostgreSQL)
+```
+
+- **Mobile App (Frontend):** Aplikasi Android menggunakan Jetpack Compose dan Ktor Client untuk mengirim serta menerima data JSON melalui HTTP.
+- **Backend API:** Server Node.js & Express yang di-deploy pada Vercel (`https://catatanku-backend.vercel.app`) untuk menangani validasi dan logika CRUD.
+- **Database Cloud:** Supabase PostgreSQL sebagai penyimpanan data catatan secara persisten.
 
 ## ✨ Fitur Utama
 
-* **Cloud CRUD Lengkap:** Tambah, baca, perbarui, dan hapus catatan yang langsung tersinkronisasi ke database Supabase.
-* **Kategorisasi Catatan:** Pengelompokan catatan berdasarkan kategori (Umum, Kuliah, Pekerjaan, Pribadi, dan lainnya).
-* **Antarmuka Warm Editorial:** Palet warna kertas hangat (`#FAF8F5`, `#F2EFE9`) dengan aksen terakota (`#D95D39`) yang nyaman di mata.
-* **Manajemen State Asinkron:** Mendukung indikator *loading*, penanganan pesan *error* jaringan, dan penyegaran data otomatis.
-* **Preferensi Lokal:** Menggunakan Jetpack DataStore untuk menyimpan pengaturan aplikasi secara lokal.
+- **Cloud CRUD via Backend API:** Tambah, baca, perbarui, dan hapus catatan melalui endpoint REST API Vercel yang terhubung langsung ke Supabase.
+- **Kategorisasi Catatan:** Pengelompokan catatan berdasarkan kategori (Umum, Kuliah, Pekerjaan, Pribadi, dan lainnya).
+- **Antarmuka Warm Editorial:** Palet warna kertas hangat (`#FAF8F5`, `#F2EFE9`) dengan aksen terakota (`#D95D39`) yang nyaman di mata.
+- **Manajemen State Asinkron:** Mendukung indikator *loading*, penanganan pesan *error* jaringan, dan penyegaran data otomatis.
+- **Preferensi Lokal:** Menggunakan Jetpack DataStore untuk menyimpan pengaturan aplikasi secara lokal.
 
-## 📸 Tampilan Aplikasi
+## 📸 Tampilan Aplikasi & Infrastruktur
 
 ### Antarmuka Android
 | Dashboard Kosong | Dashboard Terisi | Tambah Catatan | Sunting Catatan |
 | :---: | :---: | :---: | :---: |
 | ![Dashboard Kosong](docs/DASHBOARD_KOSONG.jpg) | ![Dashboard Terisi](docs/DASHBOARD_TERISI.jpg) | ![Tambah](docs/TAMBAH.jpg) | ![Sunting](docs/SUNTING.jpg) |
 
-### Integrasi Database Supabase
-![Database Supabase](docs/DB_SUPABASE.png)
+### Backend Vercel & Database Supabase
+| Backend Vercel | Database Supabase |
+| :---: | :---: |
+| ![Backend Vercel](docs/VERCELL.png) | ![Database Supabase](docs/DB_SUPABASE.png) |
+
+## 🌐 Daftar Endpoint Backend API
+
+Base URL: `https://catatanku-backend.vercel.app`
+
+| Method | Endpoint | Keterangan |
+| :--- | :--- | :--- |
+| `GET` | `/` | Mengecek status aktif server backend |
+| `GET` | `/catatan` | Mengambil seluruh daftar catatan |
+| `POST` | `/catatan` | Menambahkan catatan baru |
+| `PUT` | `/catatan/:id` | Memperbarui data catatan berdasarkan ID |
+| `DELETE` | `/catatan/:id` | Menghapus catatan berdasarkan ID |
 
 ## 🛠️ Teknologi yang Digunakan
 
-* **Bahasa:** Kotlin
-* **UI Framework:** Jetpack Compose (Material 3 Custom Theme)
-* **Arsitektur:** MVVM (Model-View-ViewModel) & Repository Pattern
-* **Backend & Database:** Supabase (`postgrest-kt`)
-* **Networking & Serialization:** Ktor Client Android & Kotlinx Serialization JSON
-* **Local Storage:** Jetpack DataStore Preferences
+- **Bahasa:** Kotlin
+- **UI Framework:** Jetpack Compose (Material 3 Custom Theme)
+- **Arsitektur:** MVVM (Model-View-ViewModel) & Repository Pattern
+- **Backend API:** Node.js, Express.js, Vercel Serverless (`https://github.com/RakhaRoderick/catatanku-backend`)
+- **Database:** Supabase (PostgreSQL)
+- **Networking & Serialization:** Ktor Client Android & Kotlinx Serialization JSON
+- **Local Storage:** Jetpack DataStore Preferences
 
 ## 🗄️ Struktur Tabel Supabase
+
 Jalankan query berikut pada **SQL Editor** di proyek Supabase untuk menyiapkan tabel `catatan`:
 
 ```sql
@@ -43,20 +69,17 @@ create table public.catatan (
 ```
 
 ## 🚀 Cara Menjalankan Proyek
-Clone repositori ini:
 
-```bash
-git clone [https://github.com/RakhaRoderick/catatan_rakha.git](https://github.com/RakhaRoderick/catatan_rakha.git)
-```
-Buka proyek menggunakan Android Studio.
-
-Masukkan Project URL dan Publishable / Anon Key Supabase kamu ke dalam file app/src/main/java/com/rakha/catatanku/data/SupabaseClient.kt.
-
-Lakukan Sync Project with Gradle Files, lalu jalankan aplikasi pada emulator atau perangkat Android.
+1. Clone repositori ini:
+   ```bash
+   git clone [https://github.com/RakhaRoderick/catatan_rakha.git](https://github.com/RakhaRoderick/catatan_rakha.git)
+   ```
+2. Buka proyek menggunakan **Android Studio**.
+3. Pastikan `BASE_URL` di dalam file `app/src/main/java/com/rakha/catatanku/data/CatatanRepository.kt` mengarah ke URL backend Vercel aktif (`https://catatanku-backend.vercel.app/catatan`).
+4. Lakukan **Sync Project with Gradle Files**, lalu jalankan aplikasi pada emulator atau perangkat Android.
 
 ## 👨‍💻 Pengembang
- Nama: Mochamad Rakha Dwi Anugerah
- 
- NIM: 241080200123
 
- Kelas: B1 — Teknik Informatika
+- **Nama:** Mochamad Rakha Dwi Anugerah
+- **NIM:** 241080200123
+- **Kelas:** B1 — Teknik Informatika
