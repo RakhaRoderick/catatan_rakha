@@ -56,5 +56,7 @@ Lakukan Sync Project with Gradle Files, lalu jalankan aplikasi pada emulator ata
 
 ## 👨‍💻 Pengembang
  Nama: Mochamad Rakha Dwi Anugerah
+ 
  NIM: 241080200123
+
  Kelas: B1 — Teknik Informatika
